@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKILLFRAME — Индекс практики и микрошаг на сегодня</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0F1B2D;
+      --surface: #15243B;
+      --surface-hover: #1B2E4B;
+      --border: #263B59;
+      --text: #E8EEF5;
+      --text-muted: #8FA3BF;
+      --accent: #FFB547;
+      --accent-dark: #141E2E;
+      --ok: #5FD38D;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-frame {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--text);
+      position: relative;
+      display: inline-block;
+    }
+
+    .brand-frame::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+    }
+
+    .step-counter {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro */
+    .schema-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .btn-primary:hover {
+      background: #ffc062;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--surface);
+      border-radius: 2px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Question */
+    .question-text {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .option-btn:hover {
+      background: var(--surface-hover);
+      border-color: #3A5680;
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(255, 181, 71, 0.08);
+    }
+
+    .option-marker {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-marker {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px 0;
+      font-family: inherit;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+    }
+
+    /* Result Screen */
+    .result-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .result-desc {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.58;
+      margin-bottom: 20px;
+    }
+
+    /* Microstep + Timer Card */
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .action-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .action-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .duration-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .action-text {
+      font-size: 15px;
+      line-height: 1.52;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .timer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .timer-display.done {
+      color: var(--ok);
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(255, 181, 71, 0.1);
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .timer-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .timer-btn.primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .timer-status {
+      font-size: 13px;
+      color: var(--ok);
+      min-height: 18px;
+    }
+
+    /* Breakdown */
+    .breakdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .breakdown-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 5px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--text-muted);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .bar-fill.top {
+      background: var(--accent);
+    }
+
+    .copy-feedback {
+      text-align: center;
+      font-size: 13px;
+      color: var(--accent);
+      min-height: 20px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-frame"></span>
+        <span>SKILLFRAME</span>
+      </div>
+      <div class="step-counter" id="stepCounter"></div>
+    </header>
+
+    <!-- ЭКРАН 1: СТАРТ -->
+    <section class="screen active" id="screenIntro">
+      <div class="schema-box">
+        <svg viewBox="0 0 360 110" width="100%" height="auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="332" height="82" rx="6" stroke="#2D4669" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <circle cx="64" cy="38" r="4" fill="#6F86A6"/>
+          <circle cx="64" cy="55" r="4" fill="#6F86A6"/>
+          <circle cx="64" cy="72" r="4" fill="#6F86A6"/>
+          <path d="M74 38 L128 55 M74 55 L128 55 M74 72 L128 55" stroke="#3A5680" stroke-width="1.4" stroke-linecap="round"/>
+          <text x="64" y="90" fill="#8FA3BF" font-size="10.5" font-family="-apple-system, sans-serif" text-anchor="middle">шум и планы</text>
+          <path d="M134 55 H226" stroke="#FFB547" stroke-width="2" stroke-linecap="round"/>
+          <path d="M220 49 L228 55 L220 61" stroke="#FFB547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="242" y="38" width="84" height="34" rx="6" stroke="#FFB547" stroke-width="1.5" fill="rgba(255,181,71,0.08)"/>
+          <text x="284" y="59" fill="#E8EEF5" font-size="13" font-weight="700" font-family="-apple-system, sans-serif" text-anchor="middle">5–15 мин</text>
+        </svg>
+      </div>
+
+      <h1>Какой микрошаг нужен тебе прямо сейчас?</h1>
+      <p class="lead">
+        Короткая проверка из 7 ситуаций. Покажет, где именно сейчас утекает твой результат — в фокусе, учёбе, системе или сне — и сразу запустит рабочий шаг на 5–15 минут.
+      </p>
+
+      <div class="meta-row">
+        <div class="meta-item"><span class="dot"></span> 7 вопросов</div>
+        <div class="meta-item"><span class="dot"></span> ~1 минута</div>
+        <div class="meta-item"><span class="dot"></span> встроенный таймер</div>
+      </div>
+
+      <button class="btn btn-primary" id="startBtn">Начать разбор</button>
+    </section>
+
+    <!-- ЭКРАН 2: ВОПРОСЫ -->
+    <section class="screen" id="screenQuiz">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsList"></div>
+      <div class="nav-row">
+        <button class="back-link" id="backBtn">← Назад</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: РЕЗУЛЬТАТ + ТАЙМЕР -->
+    <section class="screen" id="screenResult">
+      <div class="result-badge" id="resultBadge"></div>
+      <h2 class="result-title" id="resultTitle"></h2>
+      <p class="result-desc" id="resultDesc"></p>
+
+      <div class="action-card">
+        <div class="action-head">
+          <div class="action-label">Твой микрошаг на сегодня</div>
+          <div class="duration-tag" id="durationTag"></div>
+        </div>
+        <div class="action-text" id="resultAction"></div>
+
+        <div class="timer-box">
+          <div class="timer-top">
+            <div class="timer-display" id="timerDisplay">10:00</div>
+            <div class="timer-presets">
+              <button class="preset-btn" data-min="5">5 мин</button>
+              <button class="preset-btn" data-min="10">10 мин</button>
+              <button class="preset-btn" data-min="15">15 мин</button>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn primary" id="timerToggle">Запустить шаг</button>
+            <button class="timer-btn" id="timerReset">Сброс</button>
+          </div>
+          <div class="timer-status" id="timerStatus"></div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-title">Где сейчас главная утечка</div>
+        <div id="breakdownBars"></div>
+      </div>
+
+      <button class="btn btn-primary" id="copyBtn">Скопировать результат для комментариев</button>
+      <div class="copy-feedback" id="copyFeedback"></div>
+      <button class="btn btn-secondary" id="restartBtn">Пройти ещё раз</button>
+    </section>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const ZONES = {
+      focus: {
+        short: "Утечка фокуса",
+        title: "Зона просадки: внимание и цифровой шум",
+        desc: "Ты не ленишься — просто голова постоянно дробится на чаты, уведомления и мелкие дела. Каждое переключение «на минутку» сбивает погружение, и в конце дня остаётся усталость без ощутимого результата.",
+        defaultMin: 15,
+        action: "Убери телефон в другую комнату или в авиарежим, закрой лишние вкладки и открой ровно одну задачу. Запусти таймер на 15 минут с честным правом остановиться по сигналу.",
+        commentAction: "убрать телефон и сделать 15 минут чистого фокуса на одной задаче"
+      },
+      learning: {
+        short: "Иллюзия прогресса",
+        title: "Зона просадки: потребление вместо практики",
+        desc: "Ты смотришь разборы, читаешь полезные посты и копишь закладки, но мало переводишь это в действия. Мозг путает чувство «я это понял» с реальным навыком, поэтому через неделю детали выветриваются.",
+        defaultMin: 5,
+        action: "Открой последнюю сохранённую статью, видео или заметку. Через 2 минуты закрой источник и за оставшиеся 3 минуты выпиши своими словами 3 главные мысли и одно место, где применишь это сегодня.",
+        commentAction: "закрыть закладки, вспомнить суть своими словами и прогнать 1 приём на практике за 5 минут"
+      },
+      system: {
+        short: "Жизнь на мотивации",
+        title: "Зона просадки: рывки вместо системы",
+        desc: "Запал держится первые пару дней, а при первой усталости или плотном графике план сыпется. Без минимальной «версии для плохого дня» приходится каждую неделю начинать с нуля.",
+        defaultMin: 5,
+        action: "Придумай для важного дела порог ровно на 5 минут (например: «открыть файл и написать 3 строки») и привяжи его к привычному действию вроде утреннего кофе. Сделай этот минимум прямо сейчас.",
+        commentAction: "сделать 5-минутный минимум для плохого дня и привязать его к рутине"
+      },
+      recovery: {
+        short: "Долг по ресурсу",
+        title: "Зона просадки: недосып и перегруз головы",
+        desc: "Ты пытаешься выжимать из себя продуктивность на севшей батарейке: добираешь «время на себя» за счёт сна и держишь список задач в голове. В таком режиме даже простые шаги кажутся тяжёлыми.",
+        defaultMin: 10,
+        action: "Выгрузи всё, что крутится в голове, на бумагу или в заметки, выбери ровно один первый шаг на завтра и закрой рабочие вкладки. Никаких новых задач до утра.",
+        commentAction: "выгрузить задачи из головы за 10 минут и лечь спать без ночного скроллинга"
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        text: "Ты садишься за важную задачу. Что происходит в первые 20 минут?",
+        options: [
+          { text: "Отвечаю в паре чатов, проверяю почту — и не замечаю, как время ушло", type: "focus" },
+          { text: "Сначала открываю ещё пару гайдов, чтобы «точно разобраться перед стартом»", type: "learning" },
+          { text: "Если нет боевого настроя, легко переношу старт на завтра", type: "system" },
+          { text: "Смотрю в экран и чувствую, что голова уже тяжёлая и не собирается", type: "recovery" }
+        ]
+      },
+      {
+        text: "Как выглядит твоя папка «Сохранённое» или закладки в браузере?",
+        options: [
+          { text: "Там десятки полезных постов и видео, к которым почти не возвращаюсь", type: "learning" },
+          { text: "Сохраняю ссылки, потому что в моменте отвлекаюсь на другие дела", type: "focus" },
+          { text: "Там лежат планы и чек-листы, которые я честно начинал в прошлый понедельник", type: "system" },
+          { text: "Часто сохраняю их поздно ночью в надежде разобрать «когда высплюсь»", type: "recovery" }
+        ]
+      },
+      {
+        text: "Прошёл обычный рабочий день, а к вечеру остаётся ощущение пустоты. Почему чаще всего?",
+        options: [
+          { text: "Весь день дёргали сообщения и мелкие задачи — до главного руки не дошли", type: "focus" },
+          { text: "Запал сдулся ещё в середине недели, и ритм снова сбился", type: "system" },
+          { text: "Много читал и смотрел по делу, но руками почти ничего не сделал", type: "learning" },
+          { text: "С самого утра не было сил — просто дотягивал день на автопилоте", type: "recovery" }
+        ]
+      },
+      {
+        text: "Как обычно заканчивается твоя попытка освоить новый инструмент или навык?",
+        options: [
+          { text: "Смотрю несколько уроков подряд, а через неделю почти ничего не помню", type: "learning" },
+          { text: "Три дня занимаюсь по часу, потом один пропуск — и всё забрасываю", type: "system" },
+          { text: "Отвлекаюсь на телефон каждые 5 минут и теряю нить", type: "focus" },
+          { text: "Пытаюсь учить поздно вечером, когда голова уже не варит", type: "recovery" }
+        ]
+      },
+      {
+        text: "На часах 23:00. Какой сценарий для тебя самый знакомый?",
+        options: [
+          { text: "Ворую час у сна на ленту или мелкие дела, потому что днём не успел пожить", type: "recovery" },
+          { text: "Вспоминаю про невыполненный план и даю себе слово «с завтрашнего дня точно»", type: "system" },
+          { text: "Включаю «полезный» ролик или подкаст на фоне вместо отдыха", type: "learning" },
+          { text: "Перескакиваю между тремя приложениями, хотя собирался просто проверить одно сообщение", type: "focus" }
+        ]
+      },
+      {
+        text: "Представь, что у тебя есть свободные 15 минут прямо сейчас. Что мешает пустить их в дело?",
+        options: [
+          { text: "Кажется, что 15 минут слишком мало — нет смысла даже начинать", type: "system" },
+          { text: "Половина этого времени уйдёт на то, чтобы убрать шум и собраться", type: "focus" },
+          { text: "Проще посмотреть короткий разбор по теме, чем делать что-то самому", type: "learning" },
+          { text: "Единственное, чего реально хочется — закрыть глаза и ни о чём не думать", type: "recovery" }
+        ]
+      },
+      {
+        text: "Какая фраза сейчас точнее всего описывает твоё состояние?",
+        options: [
+          { text: "«Я знаю уже достаточно теории, но почти не применяю её в деле»", type: "learning" },
+          { text: "«Я постоянно на связи и в делах, но главный проект почти не двигается»", type: "focus" },
+          { text: "«Мне хватает энергии на рывок, но не хватает ровного ритма»", type: "system" },
+          { text: "«Любые техники бесят, когда ты просто не высыпаешься»", type: "recovery" }
+        ]
+      }
+    ];
+
+    let currentStep = 0;
+    let answers = new Array(QUESTIONS.length).fill(null);
+    let activeZone = null;
+
+    // Timer state
+    let timerSeconds = 600;
+    let selectedMinutes = 10;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    const screenIntro = document.getElementById("screenIntro");
+    const screenQuiz = document.getElementById("screenQuiz");
+    const screenResult = document.getElementById("screenResult");
+    const stepCounter = document.getElementById("stepCounter");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const optionsList = document.getElementById("optionsList");
+    const backBtn = document.getElementById("backBtn");
+    const copyFeedback = document.getElementById("copyFeedback");
+
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerToggle = document.getElementById("timerToggle");
+    const timerReset = document.getElementById("timerReset");
+    const timerStatus = document.getElementById("timerStatus");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    function showScreen(screen) {
+      [screenIntro, screenQuiz, screenResult].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+      timerToggle.textContent = timerSeconds > 0 && timerSeconds < selectedMinutes * 60 ? "Продолжить" : "Запустить шаг";
+    }
+
+    function setTimerMinutes(min) {
+      stopTimer();
+      selectedMinutes = min;
+      timerSeconds = min * 60;
+      timerDisplay.textContent = formatTime(timerSeconds);
+      timerDisplay.classList.remove("done");
+      timerStatus.textContent = "";
+      timerToggle.textContent = "Запустить шаг";
+      presetBtns.forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.min) === min);
+      });
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    timerToggle.addEventListener("click", () => {
+      if (timerRunning) {
+        stopTimer();
+        return;
+      }
+      if (timerSeconds <= 0) {
+        setTimerMinutes(selectedMinutes);
+      }
+      timerRunning = true;
+      timerStatus.textContent = "";
+      timerDisplay.classList.remove("done");
+      timerToggle.textContent = "Пауза";
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        timerDisplay.textContent = formatTime(Math.max(0, timerSeconds));
+        if (timerSeconds <= 0) {
+          stopTimer();
+          timerDisplay.classList.add("done");
+          timerToggle.textContent = "Повторить";
+          timerStatus.textContent = "Время вышло — микрошаг сделан. Можно остановиться или продолжить.";
+          playChime();
+        }
+      }, 1000);
+    });
+
+    timerReset.addEventListener("click", () => setTimerMinutes(selectedMinutes));
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener("click", () => setTimerMinutes(Number(btn.dataset.min)));
+    });
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentStep];
+      const total = QUESTIONS.length;
+      stepCounter.textContent = `0${currentStep + 1} / 0${total}`;
+      progressFill.style.width = `${((currentStep + 1) / total) * 100}%`;
+      questionText.textContent = q.text;
+      backBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
+
+      optionsList.innerHTML = "";
+      const letters = ["А", "Б", "В", "Г"];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        if (answers[currentStep] === opt.type) {
+          btn.classList.add("selected");
+        }
+        btn.innerHTML = `
+          <span class="option-marker">${letters[idx]}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.addEventListener("click", () => selectOption(opt.type, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function selectOption(type, btnEl) {
+      answers[currentStep] = type;
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+
+      setTimeout(() => {
+        if (currentStep < QUESTIONS.length - 1) {
+          currentStep++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }, 180);
+    }
+
+    function showResults() {
+      stepCounter.textContent = "Итог";
+      const counts = { focus: 0, learning: 0, system: 0, recovery: 0 };
+      answers.forEach(a => {
+        if (a && counts[a] !== undefined) counts[a]++;
+      });
+
+      const sortedKeys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+      const topKey = sortedKeys[0];
+      activeZone = ZONES[topKey];
+
+      document.getElementById("resultBadge").textContent = "Точка приложения на сегодня";
+      document.getElementById("resultTitle").textContent = activeZone.title;
+      document.getElementById("resultDesc").textContent = activeZone.desc;
+      document.getElementById("resultAction").textContent = activeZone.action;
+      document.getElementById("durationTag").textContent = `${activeZone.defaultMin} мин`;
+
+      setTimerMinutes(activeZone.defaultMin);
+
+      const barsContainer = document.getElementById("breakdownBars");
+      barsContainer.innerHTML = "";
+      const maxScore = QUESTIONS.length;
+
+      sortedKeys.forEach((key, index) => {
+        const zone = ZONES[key];
+        const score = counts[key];
+        const pct = Math.round((score / maxScore) * 100);
+
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-meta">
+            <span>${zone.short}</span>
+            <span>${score} из ${maxScore}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${index === 0 ? "top" : ""}" style="width: ${pct}%"></div>
+          </div>
+        `;
+        barsContainer.appendChild(row);
+      });
+
+      copyFeedback.textContent = "";
+      showScreen(screenResult);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      currentStep = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+      showScreen(screenQuiz);
+      renderQuestion();
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (currentStep > 0) {
+        currentStep--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      stopTimer();
+      currentStep = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+      stepCounter.textContent = "";
+      showScreen(screenIntro);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!activeZone) return;
+      const textToCopy = `У меня главная просадка — ${activeZone.short.toLowerCase()}.\nМой микрошаг сегодня: ${activeZone.commentAction}.`;
+
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyFeedback.textContent = "Скопировано — можно вставлять в комментарии под постом";
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        copyFeedback.textContent = "Скопировано — можно вставлять в комментарии под постом";
+      }
+    });
+  </script>
+</body>
+</html>
